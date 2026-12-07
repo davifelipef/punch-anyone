@@ -17,7 +17,7 @@ interface GameLoopOptions {
 // DEBUG
 // ============================================================
 
-const debugFaceRegions = true;
+const debugFaceRegions = false;
 
 // ============================================================
 // TIMING DO SOCO

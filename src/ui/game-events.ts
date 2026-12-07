@@ -1,5 +1,5 @@
 import { addPunch, state } from "../game/state";
-import { isHit } from "../game/hit-detection";
+import { getHitRegion } from "../game/hit-detection";
 import { Renderer } from "../canvas/renderer";
 import type { GameUI } from "./game-ui";
 import { FaceController } from "../controllers/face-controller";
@@ -131,7 +131,11 @@ export function setupGameEvents({
         (event.clientY - rect.top) *
         (canvas.height / rect.height);
 
-      const hit = isHit(
+      // ------------------------------------------------------
+      // IDENTIFICA A REGIÃO FACIAL ATINGIDA
+      // ------------------------------------------------------
+
+      const region = getHitRegion(
         renderer,
         getCurrentImage(),
         faceController.getDetectedFace(),
@@ -143,16 +147,17 @@ export function setupGameEvents({
         x,
         y,
         10,
-        hit
+        region
       );
 
       console.log(
-        hit
+        region !== null
           ? "HIT 👊"
           : "MISS 💨",
         {
           x,
           y,
+          region,
         }
       );
     }
