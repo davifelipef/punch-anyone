@@ -80,17 +80,29 @@ export function startGameLoop({
     if (currentImage) {
       renderer.drawImage(currentImage);
 
-      // ----------------------------------------------------------
-      // Visualização das regiões faciais (debug)
-      // ----------------------------------------------------------
+      const face = getDetectedFace();
 
-      if (debugFaceRegions) {
-        const face = getDetectedFace();
+      if (face) {
+        const regions = getFaceRegions(face);
 
-        if (face) {
+        // ------------------------------------------------------
+        // Desenha os danos acumulados
+        // ------------------------------------------------------
+
+        renderer.drawDamage(
+          currentImage,
+          regions,
+          state.damage
+        );
+
+        // ------------------------------------------------------
+        // Visualização das regiões faciais (debug)
+        // ------------------------------------------------------
+
+        if (debugFaceRegions) {
           renderer.drawFaceRegions(
             currentImage,
-            getFaceRegions(face)
+            regions
           );
         }
       }
@@ -160,10 +172,27 @@ export function startGameLoop({
           // quando o soco realmente acertou o rosto.
           if (punch.hit && punch.region !== null) {
             // Aplica o dano à região atingida.
-            applyDamage(
-              state.damage,
-              punch.region
-            );
+            const face = getDetectedFace();
+
+            if (currentImage && face) {
+              const position =
+                renderer.getOriginalImageCoordinates(
+                  currentImage,
+                  punch.x,
+                  punch.y
+                );
+
+              const radius =
+                face.width * 0.10;
+
+              applyDamage(
+                state.damage,
+                punch.region,
+                position.x,
+                position.y,
+                radius
+              );
+            }
 
             // Cria o efeito de impacto.
             addImpact(

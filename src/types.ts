@@ -10,9 +10,18 @@ export interface Punch {
   region: FaceRegionName | null;
 }
 
+export interface Bruise {
+  x: number;
+  y: number;
+  radius: number;
+  hits: number;
+  stage: number;
+}
+
 export interface RegionDamage {
   hits: number;
   stage: number;
+  bruises: Bruise[];
 }
 
 export type FaceDamage = Record<

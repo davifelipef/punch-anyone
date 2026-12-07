@@ -4,9 +4,9 @@ import type {
   FaceRegionName,
 } from "../face/face-regions";
 
-// ==========================================================
-// ESTÁGIO MÁXIMO DE DANO POR REGIÃO
-// ==========================================================
+// ============================================================
+// CONFIGURAÇÃO DOS DANOS
+// ============================================================
 
 const MAX_DAMAGE_STAGE: Record<
   FaceRegionName,
@@ -24,9 +24,13 @@ const MAX_DAMAGE_STAGE: Record<
   chin: 4,
 };
 
-// ==========================================================
+const MAX_BRUISE_STAGE = 4;
+
+const BRUISE_MERGE_DISTANCE = 0.65;
+
+// ============================================================
 // CRIA O ESTADO INICIAL DOS DANOS
-// ==========================================================
+// ============================================================
 
 export function createFaceDamage(): FaceDamage {
   const damage = {} as FaceDamage;
@@ -39,19 +43,23 @@ export function createFaceDamage(): FaceDamage {
     damage[region] = {
       hits: 0,
       stage: 0,
+      bruises: [],
     };
   }
 
   return damage;
 }
 
-// ==========================================================
+// ============================================================
 // APLICA DANO A UMA REGIÃO
-// ==========================================================
+// ============================================================
 
 export function applyDamage(
   damage: FaceDamage,
-  region: FaceRegionName
+  region: FaceRegionName,
+  x: number,
+  y: number,
+  radius: number
 ): void {
   const regionDamage = damage[region];
 
@@ -61,4 +69,54 @@ export function applyDamage(
     regionDamage.stage + 1,
     MAX_DAMAGE_STAGE[region]
   );
+
+  // A boca terá um efeito visual próprio.
+  if (region === "mouth") {
+    return;
+  }
+
+  // ----------------------------------------------------------
+  // PROCURA UM HEMATOMA PRÓXIMO
+  // ----------------------------------------------------------
+
+  const existingBruise =
+    regionDamage.bruises.find((bruise) => {
+      const distance = Math.hypot(
+        bruise.x - x,
+        bruise.y - y
+      );
+
+      return (
+        distance <
+        bruise.radius *
+          BRUISE_MERGE_DISTANCE
+      );
+    });
+
+  // ----------------------------------------------------------
+  // EVOLUI UM HEMATOMA EXISTENTE
+  // ----------------------------------------------------------
+
+  if (existingBruise) {
+    existingBruise.hits++;
+
+    existingBruise.stage = Math.min(
+      existingBruise.stage + 1,
+      MAX_BRUISE_STAGE
+    );
+
+    return;
+  }
+
+  // ----------------------------------------------------------
+  // CRIA UM NOVO HEMATOMA
+  // ----------------------------------------------------------
+
+  regionDamage.bruises.push({
+    x,
+    y,
+    radius,
+    hits: 1,
+    stage: 1,
+  });
 }

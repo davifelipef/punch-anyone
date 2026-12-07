@@ -1,8 +1,11 @@
 import type { FaceRegion } from "../face/face-regions";
+import { DamageRenderer } from "./damage-renderer";
+import type { FaceDamage } from "../types";
 
 export class Renderer {
   private canvas: HTMLCanvasElement;
   private context: CanvasRenderingContext2D;
+  private readonly damageRenderer: DamageRenderer;
 
   // ==========================================================
   // SCREEN SHAKE
@@ -20,6 +23,11 @@ export class Renderer {
     }
 
     this.context = context;
+
+    this.context = context;
+
+    this.damageRenderer =
+      new DamageRenderer(context);
   }
 
   // ==========================================================
@@ -176,6 +184,36 @@ export class Renderer {
   }
 
   // ==========================================================
+  // CONVERTE COORDENADAS DO CANVAS PARA A IMAGEM
+  // ==========================================================
+
+  getOriginalImageCoordinates(
+    image: HTMLImageElement,
+    canvasX: number,
+    canvasY: number
+  ) {
+    const scale = Math.max(
+      this.canvas.width /
+        image.naturalWidth,
+      this.canvas.height /
+        image.naturalHeight
+    );
+
+    const offsetX =
+      (this.canvas.width -
+        image.naturalWidth * scale) / 2;
+
+    const offsetY =
+      (this.canvas.height -
+        image.naturalHeight * scale) / 2;
+
+    return {
+      x: (canvasX - offsetX) / scale,
+      y: (canvasY - offsetY) / scale,
+    };
+  }
+
+  // ==========================================================
   // DESENHA O PONTO DO SOCO
   // ==========================================================
 
@@ -276,10 +314,6 @@ export class Renderer {
 
     this.context.restore();
   }
-
-  // ==========================================================
-  // DESENHA AS REGIÕES FACIAIS (DEBUG)
-  // ==========================================================
 
   // ==========================================================
   // DESENHA AS REGIÕES FACIAIS (DEBUG)
@@ -391,6 +425,27 @@ export class Renderer {
     }
 
     this.context.restore();
+  }
+
+  // ==========================================================
+  // DESENHA OS DANOS FACIAIS
+  // ==========================================================
+
+  drawDamage(
+    image: HTMLImageElement,
+    regions: FaceRegion[],
+    damage: FaceDamage
+  ): void {
+    this.damageRenderer.draw(
+      regions,
+      damage,
+      (x, y) =>
+        this.getImageCoordinates(
+          image,
+          x,
+          y
+        )
+    );
   }
 
 }
