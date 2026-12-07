@@ -1,3 +1,5 @@
+import type { FaceRegion } from "../face/face-regions";
+
 export class Renderer {
   private canvas: HTMLCanvasElement;
   private context: CanvasRenderingContext2D;
@@ -274,4 +276,121 @@ export class Renderer {
 
     this.context.restore();
   }
+
+  // ==========================================================
+  // DESENHA AS REGIÕES FACIAIS (DEBUG)
+  // ==========================================================
+
+  // ==========================================================
+  // DESENHA AS REGIÕES FACIAIS (DEBUG)
+  // ==========================================================
+
+  drawFaceRegions(
+    image: HTMLImageElement,
+    regions: FaceRegion[]
+  ) {
+    this.context.save();
+
+    this.context.lineWidth = 0.5;
+    this.context.font = "10px monospace";
+    this.context.textAlign = "center";
+    this.context.textBaseline = "middle";
+
+    regions.forEach((region, index) => {
+      const hue = index * 36;
+
+      this.context.fillStyle =
+        `hsla(${hue}, 80%, 50%, 0.35)`;
+
+      this.context.strokeStyle =
+        `hsla(${hue}, 80%, 50%, 0.7)`;
+
+      this.context.beginPath();
+
+      // ------------------------------------------------------
+      // DESENHA OS TRIÂNGULOS DA REGIÃO
+      // ------------------------------------------------------
+
+      for (const triangle of region.triangles) {
+        const points = triangle.map(
+          (point) =>
+            this.getImageCoordinates(
+              image,
+              point.x,
+              point.y
+            )
+        );
+
+        this.context.moveTo(
+          points[0].x,
+          points[0].y
+        );
+
+        this.context.lineTo(
+          points[1].x,
+          points[1].y
+        );
+
+        this.context.lineTo(
+          points[2].x,
+          points[2].y
+        );
+
+        this.context.closePath();
+      }
+
+      this.context.fill();
+      this.context.stroke();
+    });
+
+    // ========================================================
+    // IDENTIFICA AS REGIÕES
+    // ========================================================
+
+    for (const region of regions) {
+      if (region.points.length === 0) {
+        continue;
+      }
+
+      const points = region.points.map(
+        (point) =>
+          this.getImageCoordinates(
+            image,
+            point.x,
+            point.y
+          )
+      );
+
+      const centerX =
+        points.reduce(
+          (sum, point) => sum + point.x,
+          0
+        ) / points.length;
+
+      const centerY =
+        points.reduce(
+          (sum, point) => sum + point.y,
+          0
+        ) / points.length;
+
+      this.context.fillStyle = "#ffffff";
+      this.context.strokeStyle = "#000000";
+      this.context.lineWidth = 2;
+
+      this.context.strokeText(
+        region.name,
+        centerX,
+        centerY
+      );
+
+      this.context.fillText(
+        region.name,
+        centerX,
+        centerY
+      );
+    }
+
+    this.context.restore();
+  }
+
 }

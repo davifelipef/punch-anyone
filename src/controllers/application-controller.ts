@@ -44,6 +44,8 @@ export class ApplicationController {
         canvas: ui.canvas,
         getCurrentImage: () =>
           gameController.getCurrentImage(),
+        getDetectedFace: () =>
+          faceController.getDetectedFace(),
         punchImage:
           assetController.getPunchImage(),
         isPunchImageLoaded: () =>

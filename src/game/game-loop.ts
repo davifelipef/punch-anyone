@@ -1,14 +1,23 @@
 import { Renderer } from "../canvas/renderer";
 import { addImpact, impacts } from "./effects";
 import { state } from "./state";
+import type { DetectedFace } from "../face/face-detector";
+import { getFaceRegions } from "../face/face-regions";
 
 interface GameLoopOptions {
   renderer: Renderer;
   canvas: HTMLCanvasElement;
   getCurrentImage: () => HTMLImageElement | null;
+  getDetectedFace: () => DetectedFace | null;
   punchImage: HTMLImageElement;
   isPunchImageLoaded: () => boolean;
 }
+
+// ============================================================
+// DEBUG
+// ============================================================
+
+const debugFaceRegions = true;
 
 // ============================================================
 // TIMING DO SOCO
@@ -53,6 +62,7 @@ export function startGameLoop({
   renderer,
   canvas,
   getCurrentImage,
+  getDetectedFace,
   punchImage,
   isPunchImageLoaded,
 }: GameLoopOptions) {
@@ -68,6 +78,21 @@ export function startGameLoop({
 
     if (currentImage) {
       renderer.drawImage(currentImage);
+
+      // ----------------------------------------------------------
+      // Visualização das regiões faciais (debug)
+      // ----------------------------------------------------------
+
+      if (debugFaceRegions) {
+        const face = getDetectedFace();
+
+        if (face) {
+          renderer.drawFaceRegions(
+            currentImage,
+            getFaceRegions(face)
+          );
+        }
+      }
     }
 
     const now = Date.now();
