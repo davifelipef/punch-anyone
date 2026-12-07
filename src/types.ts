@@ -10,7 +10,17 @@ export interface Punch {
   region: FaceRegionName | null;
 }
 
+export interface RegionDamage {
+  hits: number;
+  stage: number;
+}
+
+export type FaceDamage = Record<
+  FaceRegionName,
+  RegionDamage
+>;
+
 export interface GameState {
-  damage: number;
+  damage: FaceDamage;
   punches: Punch[];
 }

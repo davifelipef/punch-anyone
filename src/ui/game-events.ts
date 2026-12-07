@@ -1,4 +1,10 @@
-import { addPunch, state } from "../game/state";
+import {
+  addPunch,
+  state,
+  resetGameState,
+} from "../game/state";
+
+import { impacts } from "../game/effects";
 import { getHitRegion } from "../game/hit-detection";
 import { Renderer } from "../canvas/renderer";
 import type { GameUI } from "./game-ui";
@@ -45,6 +51,10 @@ export function setupGameEvents({
       const image = new Image();
 
       image.onload = () => {
+        resetGameState();
+
+        impacts.length = 0;
+
         setCurrentImage(image);
 
         // ------------------------------------------------------
@@ -88,11 +98,13 @@ export function setupGameEvents({
   clearButton.addEventListener(
     "click",
     () => {
+      resetGameState();
+
+      impacts.length = 0;
+
       setCurrentImage(null);
 
       faceController.clear();
-
-      renderer.clear();
 
       uploadLabel.classList.remove(
         "hidden"

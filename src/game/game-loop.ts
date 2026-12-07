@@ -3,6 +3,7 @@ import { addImpact, impacts } from "./effects";
 import { state } from "./state";
 import type { DetectedFace } from "../face/face-detector";
 import { getFaceRegions } from "../face/face-regions";
+import { applyDamage } from "./damage";
 
 interface GameLoopOptions {
   renderer: Renderer;
@@ -157,7 +158,14 @@ export function startGameLoop({
         ) {
           // O impacto visual e o shake só acontecem
           // quando o soco realmente acertou o rosto.
-          if (punch.hit) {
+          if (punch.hit && punch.region !== null) {
+            // Aplica o dano à região atingida.
+            applyDamage(
+              state.damage,
+              punch.region
+            );
+
+            // Cria o efeito de impacto.
             addImpact(
               punch.x,
               punch.y
@@ -165,6 +173,15 @@ export function startGameLoop({
 
             // Intensidade do chacoalhar do impacto.
             renderer.shake(10);
+
+            // DEBUG — progressão do dano.
+            console.log(
+              "DAMAGE:",
+              punch.region,
+              {
+                ...state.damage[punch.region],
+              }
+            );
           }
 
           // Marca que o momento do contato já aconteceu,
