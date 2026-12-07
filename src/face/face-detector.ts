@@ -1,15 +1,22 @@
 import {
-  FaceDetector,
+  FaceLandmarker,
   FilesetResolver,
 } from "@mediapipe/tasks-vision";
 
-let detector: FaceDetector | null = null;
+let detector: FaceLandmarker | null = null;
+
+export interface FaceLandmark {
+  x: number;
+  y: number;
+  z: number;
+}
 
 export interface DetectedFace {
   x: number;
   y: number;
   width: number;
   height: number;
+  landmarks: FaceLandmark[];
 }
 
 export async function initializeFaceDetector() {
@@ -19,17 +26,21 @@ export async function initializeFaceDetector() {
     );
 
   detector =
-    await FaceDetector.createFromOptions(
+    await FaceLandmarker.createFromOptions(
       vision,
       {
         baseOptions: {
           modelAssetPath:
-            `${import.meta.env.BASE_URL}models/blaze_face_short_range.tflite`,
+            `${import.meta.env.BASE_URL}models/face_landmarker.task`,
         },
 
         runningMode: "IMAGE",
 
-        minDetectionConfidence: 0.5,
+        numFaces: 1,
+
+        minFaceDetectionConfidence: 0.5,
+
+        minFacePresenceConfidence: 0.5,
       }
     );
 }
@@ -46,24 +57,44 @@ export function detectFace(
   const result =
     detector.detect(image);
 
-  const detection =
-    result.detections[0];
+  const faceLandmarks =
+    result.faceLandmarks[0];
 
-  if (!detection) {
+  if (!faceLandmarks?.length) {
     return null;
   }
 
-  const boundingBox =
-    detection.boundingBox;
+  const imageWidth = image.naturalWidth;
+  const imageHeight = image.naturalHeight;
 
-  if (!boundingBox) {
-    return null;
-  }
+  const landmarks: FaceLandmark[] =
+    faceLandmarks.map((landmark) => ({
+      x: landmark.x * imageWidth,
+      y: landmark.y * imageHeight,
+      z: landmark.z * imageWidth,
+    }));
+
+  const minX = Math.min(
+    ...landmarks.map((landmark) => landmark.x)
+  );
+
+  const minY = Math.min(
+    ...landmarks.map((landmark) => landmark.y)
+  );
+
+  const maxX = Math.max(
+    ...landmarks.map((landmark) => landmark.x)
+  );
+
+  const maxY = Math.max(
+    ...landmarks.map((landmark) => landmark.y)
+  );
 
   return {
-    x: boundingBox.originX,
-    y: boundingBox.originY,
-    width: boundingBox.width,
-    height: boundingBox.height,
+    x: minX,
+    y: minY,
+    width: maxX - minX,
+    height: maxY - minY,
+    landmarks,
   };
 }
